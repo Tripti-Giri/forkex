@@ -1,0 +1,21 @@
+# Mac
+.DS_Store
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Secrets
+.env*
+
+# Terraform: real values, plugins and state stay on your machine
+*.tfvars
+!*.tfvars.example
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Personal notes (remove this line if you want them public)
+notes/
