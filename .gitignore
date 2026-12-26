@@ -16,6 +16,9 @@ out/
 *.tfstate
 *.tfstate.*
 crash.log
+tfplan
+*.tfplan
+backend.hcl
 
 # Personal notes (remove this line if you want them public)
 notes/

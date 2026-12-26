@@ -39,16 +39,27 @@ Phased plan for Forkex. Work goes in order of phase, and each phase has a "done 
   - root user: MFA on, then stop using it
   - create an IAM Identity Center user for daily work
 - [x] **You:** set up budget alerts at $10 / $25 (done by hand in the AWS console, not in Terraform)
-- [ ] **You:** create the GitHub repo (public, so recruiters can see it)
-- [ ] **Claude:** move git from `web/` to the project root (monorepo: `web/` + `infra/`) and make the first proper commit
-- [ ] **Claude:** add `.gitignore`, a README stub and the `infra/` folder skeleton
+- [x] **You:** create the GitHub repo (public, so recruiters can see it): github.com/Tripti-Giri/forkex
+- [x] **You:** move git from `web/` to the project root (monorepo: `web/` + `infra/`) and make the first proper commit (pushed; commits use the personal email)
+- [x] Root `.gitignore` (blocks tfvars, Terraform state, `.env`, `notes/`)
+- [x] First security check: no secrets in the repo or its history (gitleaks), Terraform scanned (trivy), 0 npm vulnerabilities
+- [ ] **Claude:** README stub and the `infra/` folder skeleton
 - [x] **Claude:** write the Terraform bootstrap (`infra/bootstrap`, validated)
-- [ ] **You:** run the Terraform bootstrap
+- [x] **You:** `forkex` AWS CLI profile (`aws login --profile forkex`, signs in as an IAM user)
+- [x] **You:** run the Terraform bootstrap (10 resources applied; state migrated to S3, `terraform plan` shows no changes)
   - S3 state bucket with versioning, encryption and `use_lockfile` locking
   - IAM role GitHub Actions signs in to through OIDC
-  - Claude writes it, you run `terraform apply` once on your machine
 
 **Done when:** the repo is on GitHub, the AWS account is secured with budget alerts, and Terraform state lives in S3.
+
+### Security follow-ups (from the first security check, deferred)
+
+- [x] Keep the AWS account ID out of the public repo: move the state bucket name from `backend.tf` into a gitignored `backend.hcl` (`terraform init -backend-config=backend.hcl`). **Do this before migrating bootstrap state to S3.**
+- [ ] Accept trivy findings on purpose with `#trivy:ignore` + reason in `state.tf`: AWS-0132 (customer-managed KMS key: cost, no secrets in state) and AWS-0089 (access logging: revisit in Phase 5)
+- [ ] Before Phase 2 gives the GitHub role deploy rights: limit its trust to the `main` branch or a `production` environment; never use `pull_request_target`
+- [ ] **You:** turn on Dependabot alerts (repo → Settings → Advanced Security)
+- [ ] Optional: reword the employer mention in `CLAUDE.md`
+- [ ] Before CI runs Terraform: add Linux hashes to `.terraform.lock.hcl` (`terraform providers lock -platform=linux_amd64 -platform=darwin_arm64`)
 
 ## Phase 1: Finish the Core site shell 🟡
 
@@ -64,7 +75,7 @@ Phased plan for Forkex. Work goes in order of phase, and each phase has a "done 
 - [ ] About, Privacy Policy and Contact pages
 - [ ] SEO basics: titles, descriptions, `sitemap.xml`, `robots.txt`, preview images for social links
 - [ ] Mobile pass: check every page at phone width
-- [ ] Static export (`output: "export"`) builds a working `out/` folder
+- [x] Static export (`output: "export"`) builds a working `out/` folder
 
 **Done when:** `npm run build` produces a static site where every page works on desktop and mobile.
 
